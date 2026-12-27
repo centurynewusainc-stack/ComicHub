@@ -101,3 +101,18 @@ test('CLI reports input errors separately from JSON', () => {
     assert(result.stderr.length > 0);
   }
 });
+
+test('each scene checks its own cast and counts silent appearances', () => {
+  const { cast, warnings } = parseScript(`第一集
+1-1 日 内 钟楼
+人物：禾、小灯
+禾：我到了。
+1-2 夜 外 巷口
+人物：小灯
+禾：等等。`);
+  assert.deepEqual(cast.find(c => c.character === '小灯'), { character: '小灯', scenes: 2, lines: 0 });
+  assert.deepEqual(cast.find(c => c.character === '禾'), { character: '禾', scenes: 2, lines: 2 });
+  assert.equal(warnings.length, 1);
+  assert.equal(warnings[0].line, 7);
+  assert.match(warnings[0].message, /禾.*未列入/);
+});

@@ -2,6 +2,7 @@
 'use strict';
 
 const input = document.querySelector('#script');
+const position = document.querySelector('#position');
 const output = document.querySelector('#report');
 const download = document.querySelector('#export');
 const example = input.defaultValue;
@@ -23,7 +24,15 @@ function jumpButton(line, title, className) {
     for (let i = 0; i < line - 1; i++) start += rows[i].length + 1;
     input.focus();
     input.setSelectionRange(start, start + rows[line - 1].length);
+    // Measure wrapped rows at the editor's inner width without changing its value or undo history.
+    const measure = element('textarea', undefined, 'line-measure');
+    measure.style.width = input.clientWidth + 'px';
+    measure.value = input.value.slice(0, start);
+    input.after(measure);
+    input.scrollTop = measure.scrollHeight - input.clientHeight / 2;
+    measure.remove();
     input.scrollIntoView({ block: 'nearest' });
+    position.textContent = '已定位到第 ' + line + ' 行';
   });
   return button;
 }
@@ -50,6 +59,7 @@ function sceneCard(scene) {
 }
 
 function refresh() {
+  position.textContent = '';
   report = ComicHub.parseScript(input.value);
   const { episodes, cast, warnings } = report;
   const scenes = episodes.reduce((total, episode) => total + episode.scenes.length, 0);

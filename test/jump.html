@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>定位原文测试</title>
+<link rel="stylesheet" href="../style.css">
+<p id="result">测试未完成</p>
+<textarea id="script" style="width: 300px; height: 260px"></textarea>
+<span id="count"></span><span id="position" role="status"></span>
+<button id="restore">恢复</button><button id="export">导出</button>
+<p id="summary"></p>
+<div id="report"></div>
+<script src="../src/episode-parser.js"></script>
+<script src="../src/workspace.js"></script>
+<script>
+  const editor = document.querySelector('#script');
+  const actions = Array(66).fill('△' + '纸风车迎风旋转。'.repeat(6));
+  const lines = ['第一集', '1-1 日 外 站台', '人物：阿岚', '阿轮：我在门外。', ...actions, '吴桐：车来了。'];
+  editor.value = lines.join('\n');
+  editor.dispatchEvent(new Event('input'));
+  editor.setSelectionRange(0, 0);
+  editor.scrollTop = 0;
+
+  function check(index, line) {
+    const button = document.querySelectorAll('.warnings button')[index];
+    button.focus();
+    button.click();
+    const selected = editor.value.slice(editor.selectionStart, editor.selectionEnd);
+    if (document.activeElement !== editor || selected !== lines[line - 1]) throw Error('焦点或选区错误');
+    const bottom = editor.scrollHeight - editor.clientHeight;
+    const expected = line === lines.length ? bottom : 0;
+    if (Math.abs(editor.scrollTop - expected) > 1) throw Error('选区在可视范围外');
+    if (!document.querySelector('#position').textContent.includes('第 ' + line + ' 行')) throw Error('缺少行号');
+  }
+
+  check(1, 71);
+  check(0, 4);
+  document.querySelector('#result').textContent = '通过：第 71 行 → 第 4 行';
+</script>
+</html>

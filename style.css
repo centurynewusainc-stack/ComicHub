@@ -24,11 +24,12 @@ h1, h2 { font-size: 24px; letter-spacing: .02em; }
 h3 { margin: 24px 0 10px; color: var(--green); font-size: 18px; }
 .row { justify-content: space-between; }
 p { margin: 6px 0; }
-#count, .hint, #summary, footer, header, details, small, .cue, .cast, .roles {
+#count, #position, .hint, #summary, footer, header, details, small, .cue, .cast, .roles {
   font-size: 14px;
   color: var(--soft);
 }
 .hint, #summary { margin: 6px 0 18px; }
+#position { display: inline-block; }
 textarea, article {
   background: #fff;
   border: 1px solid var(--line);
@@ -44,6 +45,15 @@ textarea {
   margin-bottom: 16px;
   color: var(--ink);
   font: 16px/1.9 ui-monospace, monospace;
+}
+.line-measure {
+  position: fixed;
+  visibility: hidden;
+  height: 0;
+  min-height: 0;
+  padding-block: 0;
+  border: 0;
+  overflow: hidden;
 }
 button {
   cursor: pointer;
